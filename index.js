@@ -29,19 +29,19 @@ function checkPasswordInput() {
   let containsLowercase = false
   let containsNumber = false
   let hasSpecialChar = false
+  let hasControlChar = false
   for (let i = 0; i < pwd.length; i++) {
     let char = pwd[i]
     if (char >= 'A' && char <= 'Z') {
       containsUppercase = true
-    }
-    if (char >= '0' && char <= '9') {
+    } else if (char >= '0' && char <= '9') {
       containsNumber = true
-    }
-    if (char >= 'a' && char <= 'z') {
+    } else if (char >= 'a' && char <= 'z') {
       containsLowercase = true
-    }
-    if (char == '$' || char == '@' || char == '#') {
+    } else if (char >= ' ' && char <= '~') {
       hasSpecialChar = true
+    } else if (char <= String.fromCharCode(31) || char == String.fromCharCode(127)) {
+      hasControlChar = true
     }
   }
 
@@ -107,6 +107,12 @@ function checkPasswordInput() {
     document.getElementById("easy-check").innerText = '⚠️'
     document.getElementById("easy-check-container").classList.add("list-group-item-danger")
     document.getElementById("easy-check-container").classList.remove("list-group-item-success")
+  }
+
+  if (hasControlChar) {
+    document.getElementById("control-char-alert").style.display = 'block'
+  } else {
+    document.getElementById("control-char-alert").style.display = 'none'
   }
 
   if (score >= 6) {
