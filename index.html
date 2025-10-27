@@ -18,8 +18,18 @@
       <span id="password-visible-span-1" class="input-group-text" style="user-select: none;" onclick="toggleVisiblePassword1()">Show</span>
     </div>
 
+    <div class="input-group">
+      <input type="password" id="password-input-2" oninput="checkPasswordsMatch()">
+      <span id="password-visible-span-2" class="input-group-text" style="user-select: none;" onclick="toggleVisiblePassword2()">Show</span>
+    </div>
+
     <div id="invalid-pwd-alert" class="alert alert-danger alert-dismissible fade show" role="alert" style="display: none;">
       <strong>Invalid password.</strong> Please enter a valid password.
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div id="passwords-dont-match-alert" class="alert alert-danger alert-dismissible fade show" role="alert" style="display: none;">
+      Passwords don't match.
       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 

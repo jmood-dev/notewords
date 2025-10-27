@@ -123,20 +123,48 @@ function checkPasswordInput() {
     document.getElementById("weak-pwd").style.display = "block"
   }
 
+  checkPasswordsMatch()
+
 }
 
 let password1Visible = false
+let password2Visible = false
 function toggleVisiblePassword1() {
   let visibleSpan = document.getElementById("password-visible-span-1")
   let passwordInput = document.getElementById("password-input-1")
 
-  if (password1Visible) {
+  toggleVisiblePassword(visibleSpan, passwordInput, password1Visible)
+  
+  password1Visible = !password1Visible
+}
+
+function toggleVisiblePassword2() {
+  let visibleSpan = document.getElementById("password-visible-span-2")
+  let passwordInput = document.getElementById("password-input-2")
+
+  toggleVisiblePassword(visibleSpan, passwordInput, password2Visible)
+  
+  password2Visible = !password2Visible
+}
+
+function toggleVisiblePassword(visibleSpan, passwordInput, isVisible) {
+  if (isVisible) {
     visibleSpan.textContent = 'Show'
     passwordInput.type = 'password'
   } else {
     visibleSpan.textContent = 'Hide'
     passwordInput.type = 'text'
   }
-  password1Visible = !password1Visible
-  console.log(password1Visible)
+}
+
+function checkPasswordsMatch() {
+  let passwordInput1 = document.getElementById("password-input-1")
+  let passwordInput2 = document.getElementById("password-input-2")
+  let matchAlert = document.getElementById("passwords-dont-match-alert")
+
+  if (passwordInput1.value == passwordInput2.value) {
+    matchAlert.style.display = "none"
+  } else {
+    matchAlert.style.display = "block"
+  }
 }
