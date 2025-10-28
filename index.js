@@ -140,8 +140,20 @@ function checkPasswordInput() {
     document.getElementById("easy-check-container").classList.remove("list-group-item-success")
   }
 
-  let isPreviousPassword = savedPasswords.includes(pwd)
-  if (!isPreviousPassword) {
+  let isSimilarToPreviousPassword = false
+  let similarityThreshold = 0.7
+  for (let savedPassword of savedPasswords) {
+    let similarSubstringLength = Math.floor(savedPassword.length * similarityThreshold)
+    for (let i = 0; i < savedPassword.length - similarSubstringLength + 1; i++) {
+      let substring = savedPassword.slice(i, similarSubstringLength + i)
+      if (pwd.indexOf(substring) >= 0) {
+        isSimilarToPreviousPassword = true
+      }
+    }
+  }
+
+  
+  if (!isSimilarToPreviousPassword) {
     document.getElementById("previous-check").innerText = '✅'
     document.getElementById("previous-check-container").classList.add("list-group-item-success")
     document.getElementById("previous-check-container").classList.remove("list-group-item-danger")
@@ -178,7 +190,7 @@ function checkPasswordInput() {
   }
 
   let passwordsMatch = checkPasswordsMatch()
-  let requirementsMet = passwordsMatch && containsUppercase && containsLowercase && containsNumber && hasSpecialChar && !hasControlChar && !isEasyPassword && !isPreviousPassword && pwd.length >= 8
+  let requirementsMet = passwordsMatch && containsUppercase && containsLowercase && containsNumber && hasSpecialChar && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword && pwd.length >= 8
 
   let saveButton = document.getElementById("password-save-button")
   saveButton.disabled = !requirementsMet
