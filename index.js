@@ -261,29 +261,27 @@ function getPasswordForScoring() {
   let passwordInput1 = document.getElementById("password-input-1")
   let pwd = passwordInput1.value
   
-  let containsEasyPassword = false
-  do {
-    let indexForMax = -1
-    let lengthMax = -1
-    containsEasyPassword = false
-    for (let easyPassword of commonPasswords) {
-      if (easyPassword.length > 3) {
-        let index = pwd.toLowerCase().indexOf(easyPassword)
-        if (index >= 0) {
-          containsEasyPassword = true
-          if (lengthMax < easyPassword.length) {
-            lengthMax = easyPassword.length
-            indexForMax = index
-          }
+  let indeciesToRemove = new Array(pwd.length).fill(false)
+  
+  for (let easyPassword of commonPasswords) {
+    if (easyPassword.length > 3) {
+      let index = pwd.toLowerCase().indexOf(easyPassword)
+      if (index >= 0) {
+        for (let i = index; i < easyPassword.length + index; i++) {
+          indeciesToRemove[i] = true
         }
       }
     }
-    if (indexForMax > -1) {
-      pwd = pwd.slice(0, indexForMax) + pwd.slice(indexForMax + lengthMax)
-    }
-  } while (containsEasyPassword)
+  }
 
-  return pwd
+  let pwdToReturn = ""
+  for (let i = 0; i < pwd.length; i++) {
+    if (!indeciesToRemove[i]) {
+      pwdToReturn += pwd[i]
+    }
+  }
+
+  return pwdToReturn
 }
 
 function clearChecksDisplay() {
