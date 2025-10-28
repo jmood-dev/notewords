@@ -39,6 +39,8 @@ function checkPasswordInput() {
     document.getElementById("length-check-container").classList.remove("list-group-item-success")
   }
 
+  let passwordForScoring = getPasswordForScoring()
+
   let containsUppercase = false
   let containsLowercase = false
   let containsNumber = false
@@ -49,19 +51,28 @@ function checkPasswordInput() {
     let char = pwd[i]
     if (char >= 'A' && char <= 'Z') {
       containsUppercase = true
-      scoreComponents.upper++
     } else if (char >= '0' && char <= '9') {
       containsNumber = true
-      scoreComponents.number++
     } else if (char >= 'a' && char <= 'z') {
       containsLowercase = true
-      scoreComponents.lower++
     } else if (char >= ' ' && char <= '~') {
       hasSpecialChar = true
-      scoreComponents.special++
     } else if (char <= String.fromCharCode(31) || char == String.fromCharCode(127)) {
       hasControlChar = true
-    } else {
+    }
+  }
+
+  for (let i = 0; i < passwordForScoring.length; i++) {
+    let char = passwordForScoring[i]
+    if (char >= 'A' && char <= 'Z') {
+      scoreComponents.upper++
+    } else if (char >= '0' && char <= '9') {
+      scoreComponents.number++
+    } else if (char >= 'a' && char <= 'z') {
+      scoreComponents.lower++
+    } else if (char >= ' ' && char <= '~') {
+      scoreComponents.special++
+    } else if (char >= String.fromCharCode(128)) {
       scoreComponents.extended++
     }
     if (!uniqueChars.includes(char)) {
@@ -150,7 +161,7 @@ function checkPasswordInput() {
   for (let key of Object.keys(scoreComponents)) {
     score += scoreComponents[key] * scoreWeights[key]
   }
-  score *= pwd.length
+  score *= passwordForScoring.length
 
   if (score >= 2000) {
     document.getElementById("strong-pwd").style.display = "block"
@@ -195,6 +206,10 @@ function savePassword() {
   passwordInput2.value = ''  
   saveButton.disabled = true
   clearChecksDisplay()
+
+  document.getElementById("strong-pwd").style.display = "none"
+  document.getElementById("moderate-pwd").style.display = "none"
+  document.getElementById("weak-pwd").style.display = "none"
   
 }
 
@@ -240,6 +255,35 @@ function checkPasswordsMatch() {
     matchAlert.style.display = "block"
     return false
   }
+}
+
+function getPasswordForScoring() {
+  let passwordInput1 = document.getElementById("password-input-1")
+  let pwd = passwordInput1.value
+  
+  let containsEasyPassword = false
+  do {
+    let indexForMax = -1
+    let lengthMax = -1
+    containsEasyPassword = false
+    for (let easyPassword of commonPasswords) {
+      if (easyPassword.length > 3) {
+        let index = pwd.toLowerCase().indexOf(easyPassword)
+        if (index >= 0) {
+          containsEasyPassword = true
+          if (lengthMax < easyPassword.length) {
+            lengthMax = easyPassword.length
+            indexForMax = index
+          }
+        }
+      }
+    }
+    if (indexForMax > -1) {
+      pwd = pwd.slice(0, indexForMax) + pwd.slice(indexForMax + lengthMax)
+    }
+  } while (containsEasyPassword)
+
+  return pwd
 }
 
 function clearChecksDisplay() {
