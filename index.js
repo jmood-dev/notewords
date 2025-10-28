@@ -11,14 +11,28 @@ function checkPasswordInput() {
   document.getElementById("invalid-pwd-alert").style.display = "none"
   document.getElementById("password-check-results").style.display = "block"
 
-  let score = 0
+  let scoreComponents = {
+    lower: 0,
+    upper: 0,
+    number: 0,
+    special: 0,
+    extended: 0,
+    unique: 0
+  }
+  let scoreWeights = {
+    lower: 2,
+    upper: 3,
+    number: 1,
+    special: 5,
+    extended: 10,
+    unique: 7
+  }
 
   // check: minimum length should be 8 characters
   if (pwd.length >= 8) {
     document.getElementById("length-check").innerText = '✅'
     document.getElementById("length-check-container").classList.add("list-group-item-success")
     document.getElementById("length-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     document.getElementById("length-check").innerText = '⚠️'
     document.getElementById("length-check-container").classList.add("list-group-item-danger")
@@ -30,27 +44,37 @@ function checkPasswordInput() {
   let containsNumber = false
   let hasSpecialChar = false
   let hasControlChar = false
+  let uniqueChars = ""
   for (let i = 0; i < pwd.length; i++) {
     let char = pwd[i]
     if (char >= 'A' && char <= 'Z') {
       containsUppercase = true
+      scoreComponents.upper++
     } else if (char >= '0' && char <= '9') {
       containsNumber = true
+      scoreComponents.number++
     } else if (char >= 'a' && char <= 'z') {
       containsLowercase = true
+      scoreComponents.lower++
     } else if (char >= ' ' && char <= '~') {
       hasSpecialChar = true
+      scoreComponents.special++
     } else if (char <= String.fromCharCode(31) || char == String.fromCharCode(127)) {
       hasControlChar = true
+    } else {
+      scoreComponents.extended++
+    }
+    if (!uniqueChars.includes(char)) {
+      uniqueChars += char
     }
   }
+  scoreComponents.unique = uniqueChars.length
 
   if (containsNumber) {
     console.log("At least one number ✅")
     document.getElementById("number-check").innerText = '✅'
     document.getElementById("number-check-container").classList.add("list-group-item-success")
     document.getElementById("number-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     console.log("At least one number ⚠️")
     document.getElementById("number-check").innerText = '⚠️'
@@ -63,7 +87,6 @@ function checkPasswordInput() {
     document.getElementById("uppercase-check").innerText = '✅'
     document.getElementById("uppercase-check-container").classList.add("list-group-item-success")
     document.getElementById("uppercase-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     console.log("At least one uppercase letter ⚠️")
     document.getElementById("uppercase-check").innerText = '⚠️'
@@ -76,7 +99,6 @@ function checkPasswordInput() {
     document.getElementById("lowercase-check").innerText = '✅'
     document.getElementById("lowercase-check-container").classList.add("list-group-item-success")
     document.getElementById("lowercase-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     console.log("At least one lowercase letter ⚠️")
     document.getElementById("lowercase-check").innerText = '⚠️'
@@ -89,7 +111,6 @@ function checkPasswordInput() {
     document.getElementById("special-char-check").innerText = '✅'
     document.getElementById("special-char-check-container").classList.add("list-group-item-success")
     document.getElementById("special-char-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     console.log("At least one special character ⚠️")
     document.getElementById("special-char-check").innerText = '⚠️'
@@ -102,7 +123,6 @@ function checkPasswordInput() {
     document.getElementById("easy-check").innerText = '✅'
     document.getElementById("easy-check-container").classList.add("list-group-item-success")
     document.getElementById("easy-check-container").classList.remove("list-group-item-danger")
-    score++
   } else {
     document.getElementById("easy-check").innerText = '⚠️'
     document.getElementById("easy-check-container").classList.add("list-group-item-danger")
@@ -115,11 +135,17 @@ function checkPasswordInput() {
     document.getElementById("control-char-alert").style.display = 'none'
   }
 
-  if (score >= 6) {
+  let score = 0
+  for (let key of Object.keys(scoreComponents)) {
+    score += scoreComponents[key] * scoreWeights[key]
+  }
+  score *= pwd.length
+
+  if (score >= 2000) {
     document.getElementById("strong-pwd").style.display = "block"
     document.getElementById("moderate-pwd").style.display = "none"
     document.getElementById("weak-pwd").style.display = "none"
-  } else if (score >= 4) {
+  } else if (score >= 1000) {
     document.getElementById("strong-pwd").style.display = "none"
     document.getElementById("moderate-pwd").style.display = "block"
     document.getElementById("weak-pwd").style.display = "none"
