@@ -6,7 +6,7 @@ function checkPasswordInput() {
   if (!pwd) {
     document.getElementById("invalid-pwd-alert").style.display = "block"
     document.getElementById("password-check-results").style.display = "none"
-    return
+    return {requirementsMet:false, score:0}
   }
   document.getElementById("invalid-pwd-alert").style.display = "none"
   document.getElementById("password-check-results").style.display = "block"
@@ -118,8 +118,9 @@ function checkPasswordInput() {
     document.getElementById("special-char-check-container").classList.remove("list-group-item-success")
   }
 
-  const easyPasswords = ['user123', 'admin123', 'password123', 'test123']
-  if (!easyPasswords.includes(pwd)) {
+  const easyPasswords = ['user123', 'Admin123!', 'password123', 'test123']
+  let isEasyPassword = easyPasswords.includes(pwd)
+  if (!isEasyPassword) {
     document.getElementById("easy-check").innerText = '✅'
     document.getElementById("easy-check-container").classList.add("list-group-item-success")
     document.getElementById("easy-check-container").classList.remove("list-group-item-danger")
@@ -127,6 +128,17 @@ function checkPasswordInput() {
     document.getElementById("easy-check").innerText = '⚠️'
     document.getElementById("easy-check-container").classList.add("list-group-item-danger")
     document.getElementById("easy-check-container").classList.remove("list-group-item-success")
+  }
+
+  let isPreviousPassword = savedPasswords.includes(pwd)
+  if (!isPreviousPassword) {
+    document.getElementById("previous-check").innerText = '✅'
+    document.getElementById("previous-check-container").classList.add("list-group-item-success")
+    document.getElementById("previous-check-container").classList.remove("list-group-item-danger")
+  } else {
+    document.getElementById("previous-check").innerText = '⚠️'
+    document.getElementById("previous-check-container").classList.add("list-group-item-danger")
+    document.getElementById("previous-check-container").classList.remove("list-group-item-success")
   }
 
   if (hasControlChar) {
@@ -155,8 +167,36 @@ function checkPasswordInput() {
     document.getElementById("weak-pwd").style.display = "block"
   }
 
-  checkPasswordsMatch()
+  let passwordsMatch = checkPasswordsMatch()
+  let requirementsMet = passwordsMatch && containsUppercase && containsLowercase && containsNumber && hasSpecialChar && !hasControlChar && !isEasyPassword && !isPreviousPassword && pwd.length >= 8
 
+  let saveButton = document.getElementById("password-save-button")
+  saveButton.disabled = !requirementsMet
+
+  return {
+    requirementsMet: requirementsMet,
+    score: score
+  }
+
+}
+
+let savedPasswords = []
+function savePassword() {
+  let checkResults = checkPasswordInput()
+  if (!checkResults.requirementsMet) {
+    return
+  }
+  let passwordInput1 = document.getElementById("password-input-1")
+  let pwd = passwordInput1.value
+  savedPasswords.push(pwd)
+
+  let passwordInput2 = document.getElementById("password-input-2")
+  let saveButton = document.getElementById("password-save-button")
+  passwordInput1.value = ''
+  passwordInput2.value = ''  
+  saveButton.disabled = true
+  clearChecksDisplay()
+  
 }
 
 let password1Visible = false
@@ -196,7 +236,39 @@ function checkPasswordsMatch() {
 
   if (passwordInput1.value == passwordInput2.value) {
     matchAlert.style.display = "none"
+    return true
   } else {
     matchAlert.style.display = "block"
+    return false
   }
+}
+
+function clearChecksDisplay() {
+  document.getElementById("length-check").innerText = ''
+  document.getElementById("length-check-container").classList.remove("list-group-item-success")
+  document.getElementById("length-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("number-check").innerText = ''
+  document.getElementById("number-check-container").classList.remove("list-group-item-success")
+  document.getElementById("number-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("uppercase-check").innerText = ''
+  document.getElementById("uppercase-check-container").classList.remove("list-group-item-success")
+  document.getElementById("uppercase-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("lowercase-check").innerText = ''
+  document.getElementById("lowercase-check-container").classList.remove("list-group-item-success")
+  document.getElementById("lowercase-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("special-char-check").innerText = ''
+  document.getElementById("special-char-check-container").classList.remove("list-group-item-success")
+  document.getElementById("special-char-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("easy-check").innerText = ''
+  document.getElementById("easy-check-container").classList.remove("list-group-item-success")
+  document.getElementById("easy-check-container").classList.remove("list-group-item-danger")
+
+  document.getElementById("previous-check").innerText = ''
+  document.getElementById("previous-check-container").classList.remove("list-group-item-success")
+  document.getElementById("previous-check-container").classList.remove("list-group-item-danger")
 }
