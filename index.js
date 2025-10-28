@@ -118,8 +118,7 @@ function checkPasswordInput() {
     document.getElementById("special-char-check-container").classList.remove("list-group-item-success")
   }
 
-  const easyPasswords = ['user123', 'Admin123!', 'password123', 'test123']
-  let isEasyPassword = easyPasswords.includes(pwd)
+  let isEasyPassword = commonPasswords.includes(pwd.toLowerCase())
   if (!isEasyPassword) {
     document.getElementById("easy-check").innerText = '✅'
     document.getElementById("easy-check-container").classList.add("list-group-item-success")
