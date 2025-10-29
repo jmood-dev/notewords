@@ -141,13 +141,15 @@ function checkPasswordInput() {
   }
 
   let isSimilarToPreviousPassword = false
-  let similarityThreshold = 0.7
-  for (let savedPassword of savedPasswords) {
-    let similarSubstringLength = Math.floor(savedPassword.length * similarityThreshold)
-    for (let i = 0; i < savedPassword.length - similarSubstringLength + 1; i++) {
-      let substring = savedPassword.slice(i, similarSubstringLength + i)
-      if (pwd.indexOf(substring) >= 0) {
-        isSimilarToPreviousPassword = true
+  if (appData.loggedInUser != null) {
+    let similarityThreshold = 0.7
+    for (let savedPassword of appData.loggedInUser.previousPasswords) {
+      let similarSubstringLength = Math.floor(savedPassword.length * similarityThreshold)
+      for (let i = 0; i < savedPassword.length - similarSubstringLength + 1; i++) {
+        let substring = savedPassword.slice(i, similarSubstringLength + i)
+        if (pwd.indexOf(substring) >= 0) {
+          isSimilarToPreviousPassword = true
+        }
       }
     }
   }
@@ -193,6 +195,9 @@ function checkPasswordInput() {
   let requirementsMet = passwordsMatch && containsUppercase && containsLowercase && containsNumber && hasSpecialChar && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword && pwd.length >= 8
 
   let saveButton = document.getElementById("sign-up-button")
+  if (saveButton == null) {
+    saveButton = document.getElementById("change-password-button")
+  }
   saveButton.disabled = !requirementsMet
 
   return {
