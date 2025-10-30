@@ -134,6 +134,9 @@ function initData() {
 }
 
 function saveData() {
+  if (appData.loggedInUser) {
+    appData.users[appData.loggedInUser.details.userName] = appData.loggedInUser
+  }
   localStorage.setItem("appData", JSON.stringify(appData))
 }
 
@@ -216,6 +219,7 @@ function signUpForm() {
   newUser.details.email = emailInput.value
   newUser.details.password = passwordInput.value
   newUser.previousPasswords = [passwordInput.value]
+  newUser.notes = []
 
   appData.users[usernameInput.value] = newUser
   saveData()
@@ -400,4 +404,68 @@ function resetPasswordSettings() {
   appData.settings = JSON.parse(JSON.stringify(defaultData.settings))
   saveData()
   initAdmin()
+}
+
+function initHome() {
+  let noteList = document.getElementById("note-list")
+  noteList.replaceChildren()
+  for (let i = 0; i < appData.loggedInUser.notes.length; i++) {
+    let note = appData.loggedInUser.notes[i]
+    let listItem = document.getElementById("note-list-item-template").content.firstElementChild.cloneNode(true)
+    listItem.querySelector(".note-name").innerHTML = `${note.name != '' ? note.name : '(Untitled Note)'}`
+    listItem.querySelector(".note-name").onclick = () => {loadNote(i)}
+    noteList.append(listItem)
+  }
+}
+
+function loadNote(index) {
+  let note = appData.loggedInUser.notes[index]
+  appData.currentNoteIndex = index
+
+  document.getElementById("note-edit-container").style.display = 'block'
+  document.getElementById("note-name-input").value = note.name != '' ? note.name : '(Untitled Note)'
+  document.getElementById("note-content-input").value = note.content
+
+  saveData()
+}
+
+function updateNote() {
+  document.getElementById("note-edit-container").style.display = 'block'
+
+  let note = appData.loggedInUser.notes[appData.currentNoteIndex]
+  note.name = document.getElementById("note-name-input").value
+  note.content = document.getElementById("note-content-input").value
+  appData.loggedInUser.notes[appData.currentNoteIndex] = note
+
+  saveData()
+  initHome()
+}
+
+function createNewNote() {
+  let newNote = {
+    name: '',
+    content: ''
+  }
+  
+  appData.currentNoteIndex = appData.loggedInUser.notes.length
+  
+  document.getElementById("note-edit-container").style.display = 'block'
+
+  document.getElementById("note-name-input").value = ''
+  document.getElementById("note-content-input").value = ''
+
+  appData.loggedInUser.notes.push(newNote)
+
+  saveData()
+}
+
+function deleteCurrentNote() {
+  appData.loggedInUser.notes.splice(appData.currentNoteIndex, 1)
+  saveData()
+  initHome()
+
+  document.getElementById("note-edit-container").style.display = 'none'
+
+  document.getElementById("note-name-input").value = ''
+  document.getElementById("note-content-input").value = ''
 }
