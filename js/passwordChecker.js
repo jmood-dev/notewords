@@ -19,13 +19,13 @@ function checkPasswordInput() {
     extended: 0,
     unique: 0
   }
-  let scoreWeights = {
-    lower: 2,
-    upper: 3,
-    number: 1,
-    special: 5,
-    extended: 10,
-    unique: 7
+  let reqComponents = {
+    lower: 0,
+    upper: 0,
+    number: 0,
+    special: 0,
+    extended: 0,
+    unique: 0
   }
 
   // check: minimum length should be 8 characters
@@ -41,24 +41,22 @@ function checkPasswordInput() {
 
   let passwordForScoring = getPasswordForScoring()
 
-  let containsUppercase = false
-  let containsLowercase = false
-  let containsNumber = false
-  let hasSpecialChar = false
   let hasControlChar = false
   let uniqueChars = ""
   for (let i = 0; i < pwd.length; i++) {
     let char = pwd[i]
     if (char >= 'A' && char <= 'Z') {
-      containsUppercase = true
+      reqComponents.upper++
     } else if (char >= '0' && char <= '9') {
-      containsNumber = true
+      reqComponents.number++
     } else if (char >= 'a' && char <= 'z') {
-      containsLowercase = true
+      reqComponents.lower++
     } else if (char >= ' ' && char <= '~') {
-      hasSpecialChar = true
+      reqComponents.special++
     } else if (char <= String.fromCharCode(31) || char == String.fromCharCode(127)) {
       hasControlChar = true
+    } else if (char >= String.fromCharCode(128)) {
+      reqComponents.extended++
     }
   }
 
@@ -81,53 +79,21 @@ function checkPasswordInput() {
   }
   scoreComponents.unique = uniqueChars.length
 
-  if (containsNumber) {
-    console.log("At least one number ✅")
-    document.getElementById("number-check").innerText = '✅'
-    document.getElementById("number-check-container").classList.add("list-group-item-success")
-    document.getElementById("number-check-container").classList.remove("list-group-item-danger")
-  } else {
-    console.log("At least one number ⚠️")
-    document.getElementById("number-check").innerText = '⚠️'
-    document.getElementById("number-check-container").classList.add("list-group-item-danger")
-    document.getElementById("number-check-container").classList.remove("list-group-item-success")
+  let requirementsMet = pwd.length >= appData.settings.requirements.length
+  for (let reqKey of Object.keys(reqComponents)) {
+    if (reqComponents[reqKey] >= appData.settings.requirements[reqKey]) {
+      document.getElementById(reqKey + "-check").innerText = '✅'
+      document.getElementById(reqKey + "-check-container").classList.add("list-group-item-success")
+      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-danger")
+    } else {
+      requirementsMet = false
+      document.getElementById(reqKey + "-check").innerText = '⚠️'
+      document.getElementById(reqKey + "-check-container").classList.add("list-group-item-danger")
+      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-success")
+    }
   }
 
-  if (containsUppercase) {
-    console.log("At least one uppercase letter ✅")
-    document.getElementById("uppercase-check").innerText = '✅'
-    document.getElementById("uppercase-check-container").classList.add("list-group-item-success")
-    document.getElementById("uppercase-check-container").classList.remove("list-group-item-danger")
-  } else {
-    console.log("At least one uppercase letter ⚠️")
-    document.getElementById("uppercase-check").innerText = '⚠️'
-    document.getElementById("uppercase-check-container").classList.add("list-group-item-danger")
-    document.getElementById("uppercase-check-container").classList.remove("list-group-item-success")
-  }
 
-  if (containsLowercase) {
-    console.log("At least one lowercase letter ✅")
-    document.getElementById("lowercase-check").innerText = '✅'
-    document.getElementById("lowercase-check-container").classList.add("list-group-item-success")
-    document.getElementById("lowercase-check-container").classList.remove("list-group-item-danger")
-  } else {
-    console.log("At least one lowercase letter ⚠️")
-    document.getElementById("lowercase-check").innerText = '⚠️'
-    document.getElementById("lowercase-check-container").classList.add("list-group-item-danger")
-    document.getElementById("lowercase-check-container").classList.remove("list-group-item-success")
-  }
-
-  if (hasSpecialChar) {
-    console.log("At least one special character ✅")
-    document.getElementById("special-char-check").innerText = '✅'
-    document.getElementById("special-char-check-container").classList.add("list-group-item-success")
-    document.getElementById("special-char-check-container").classList.remove("list-group-item-danger")
-  } else {
-    console.log("At least one special character ⚠️")
-    document.getElementById("special-char-check").innerText = '⚠️'
-    document.getElementById("special-char-check-container").classList.add("list-group-item-danger")
-    document.getElementById("special-char-check-container").classList.remove("list-group-item-success")
-  }
 
   let isEasyPassword = commonPasswords.includes(pwd.toLowerCase())
   if (!isEasyPassword) {
@@ -142,9 +108,9 @@ function checkPasswordInput() {
 
   let isSimilarToPreviousPassword = false
   if (appData.loggedInUser != null) {
-    let similarityThreshold = 0.7
+    let similarityThreshold = appData.settings.requirements.similarity / 100
     for (let savedPassword of appData.loggedInUser.previousPasswords) {
-      let similarSubstringLength = Math.floor(savedPassword.length * similarityThreshold)
+      let similarSubstringLength = Math.max(Math.floor(savedPassword.length * similarityThreshold), 2)
       for (let i = 0; i < savedPassword.length - similarSubstringLength + 1; i++) {
         let substring = savedPassword.slice(i, similarSubstringLength + i)
         if (pwd.indexOf(substring) >= 0) {
@@ -173,26 +139,32 @@ function checkPasswordInput() {
 
   let score = 0
   for (let key of Object.keys(scoreComponents)) {
-    score += scoreComponents[key] * scoreWeights[key]
+    score += scoreComponents[key] * appData.settings.scoreWeights[key]
   }
   score *= passwordForScoring.length
 
-  if (score >= 2000) {
-    document.getElementById("strong-pwd").style.display = "block"
-    document.getElementById("moderate-pwd").style.display = "none"
-    document.getElementById("weak-pwd").style.display = "none"
-  } else if (score >= 1000) {
-    document.getElementById("strong-pwd").style.display = "none"
-    document.getElementById("moderate-pwd").style.display = "block"
-    document.getElementById("weak-pwd").style.display = "none"
+  if (pwd.length > 0) {
+    let strengthOutput = document.getElementById("pwd-strength-output")
+    for (let strengthKey of Object.keys(appData.settings.strengths)) {
+      let strength = appData.settings.strengths[strengthKey]
+      if (score >= strength.threshold) {
+        strengthOutput.innerHTML = `Your password is <b>${strength.name}</b>`
+        for (let innerStrengthKey of Object.keys(appData.settings.strengths)) {
+          strengthOutput.classList.remove(appData.settings.strengths[innerStrengthKey].colorClass)
+        }
+        strengthOutput.classList.add(appData.settings.strengths[strengthKey].colorClass)
+        break
+      }
+    }
+    strengthOutput.style.display = "block"
   } else {
-    document.getElementById("strong-pwd").style.display = "none"
-    document.getElementById("moderate-pwd").style.display = "none"
-    document.getElementById("weak-pwd").style.display = "block"
+    strengthOutput.style.display = "none"
   }
 
+
+
   let passwordsMatch = checkPasswordsMatch()
-  let requirementsMet = passwordsMatch && containsUppercase && containsLowercase && containsNumber && hasSpecialChar && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword && pwd.length >= 8
+  requirementsMet = requirementsMet && passwordsMatch && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword
 
   let saveButton = document.getElementById("sign-up-button")
   if (saveButton == null) {
@@ -224,9 +196,7 @@ function savePassword() {
   saveButton.disabled = true
   clearChecksDisplay()
 
-  document.getElementById("strong-pwd").style.display = "none"
-  document.getElementById("moderate-pwd").style.display = "none"
-  document.getElementById("weak-pwd").style.display = "none"
+  document.getElementById("pwd-strength-output").style.display = "none"
   
 }
 
@@ -302,25 +272,14 @@ function getPasswordForScoring() {
 }
 
 function clearChecksDisplay() {
-  document.getElementById("length-check").innerText = ''
-  document.getElementById("length-check-container").classList.remove("list-group-item-success")
-  document.getElementById("length-check-container").classList.remove("list-group-item-danger")
 
-  document.getElementById("number-check").innerText = ''
-  document.getElementById("number-check-container").classList.remove("list-group-item-success")
-  document.getElementById("number-check-container").classList.remove("list-group-item-danger")
-
-  document.getElementById("uppercase-check").innerText = ''
-  document.getElementById("uppercase-check-container").classList.remove("list-group-item-success")
-  document.getElementById("uppercase-check-container").classList.remove("list-group-item-danger")
-
-  document.getElementById("lowercase-check").innerText = ''
-  document.getElementById("lowercase-check-container").classList.remove("list-group-item-success")
-  document.getElementById("lowercase-check-container").classList.remove("list-group-item-danger")
-
-  document.getElementById("special-char-check").innerText = ''
-  document.getElementById("special-char-check-container").classList.remove("list-group-item-success")
-  document.getElementById("special-char-check-container").classList.remove("list-group-item-danger")
+  for (let reqKey of Object.keys(appData.settings.requirements)) {
+    if (document.getElementById(reqKey + "-check")) {
+      document.getElementById(reqKey + "-check").innerText = ''
+      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-success")
+      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-danger")
+    }
+  }
 
   document.getElementById("easy-check").innerText = ''
   document.getElementById("easy-check-container").classList.remove("list-group-item-success")

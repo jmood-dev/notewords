@@ -13,6 +13,17 @@ let defaultData = {
     }
   }, 
   settings: {
+    requirements: {
+      length: 8,
+      lower: 1,
+      upper: 1,
+      number: 1,
+      special: 1,
+      extended: 0,
+      unique: 0,
+      similarity: 70,
+      prohibitCommon: true
+    },
     scoreWeights: {
       lower: 2,
       upper: 3,
@@ -21,27 +32,38 @@ let defaultData = {
       extended: 10,
       unique: 7
     },
-    ratings: [
+    strengths: [
       {
-        name: "Very Weak",
-        threshold: 500
-      }, 
-      {
-        name: "Weak",
-        threshold: 1000
-      }, 
-      {
-        name: "Medium",
-        threshold: 1500
+        name: "Very Strong",
+        threshold: 2500,
+        colorClass: "text-bg-success",
+        id: "veryhigh"
       }, 
       {
         name: "Strong",
-        threshold: 2000
+        threshold: 2000,
+        colorClass: "bg-success-subtle",
+        id: "high"
       }, 
       {
-        name: "Very Strong",
-        threshold: 2500
+        name: "Medium",
+        threshold: 1500,
+        colorClass: "text-bg-warning",
+        id: "medium"
       }, 
+      {
+        name: "Weak",
+        threshold: 1000,
+        colorClass: "bg-danger-subtle",
+        id: "low"
+      },
+      {
+        name: "Very Weak",
+        threshold: 0,
+        colorClass: "text-bg-danger",
+        id: "verylow"
+      }
+      
     ]
   }
 }
@@ -82,6 +104,33 @@ function initData() {
       emailInput.value = appData.loggedInUser.details.email
     }
   }
+
+  let passwordChecksList = document.getElementById("password-checks-list")
+  if (passwordChecksList) {
+    for (let reqKey of Object.keys(appData.settings.requirements)) {
+      let req = appData.settings.requirements[reqKey]
+      if (!req) {
+        let checkContainer = document.getElementById(reqKey + "-check-container")
+        if (checkContainer) {
+          checkContainer.style.setProperty('display', 'none', 'important')
+        }
+      } else {
+        let minOutput = document.getElementById(reqKey + "-min-output")
+        if (minOutput) {
+          let text = minOutput.textContent.split(":")[0] + ": " + req
+          minOutput.textContent = text
+        }
+      }
+    }
+    if (!appData.settings.requirements.similarity) {
+      let checkContainer = document.getElementById("easy-check-container")
+      checkContainer.style.setProperty('display', 'none', 'important')
+    }
+    if (!appData.settings.requirements.prohibitCommon) {
+      let checkContainer = document.getElementById("previous-check-container")
+      checkContainer.style.setProperty('display', 'none', 'important')
+    }
+  }
 }
 
 function saveData() {
@@ -106,7 +155,7 @@ function logInUser(user) {
 function loggedInOutRedirect() {
   let isLoggedIn = (typeof appData.loggedInUser !== 'undefined')
   if (isLoggedIn) {
-    if (appData.loggedInUser.userName != "admin" && window.location.href.includes("admin") || window.location.href.includes("landing")) {
+    if (appData.loggedInUser.details.userName != "admin" && window.location.href.includes("admin") || window.location.href.includes("landing")) {
       window.location.href = "home.html"
     }
   } else {
@@ -226,8 +275,129 @@ function changePassword() {
   passwordInput2.value = ''
 
   clearChecksDisplay()
+  document.getElementById("pwd-strength-output").style.display = "none"
+  let saveButton = document.getElementById("sign-up-button")
+  if (saveButton == null) {
+    saveButton = document.getElementById("change-password-button")
+  }
+  saveButton.disabled = true
+}
 
-  document.getElementById("strong-pwd").style.display = "none"
-  document.getElementById("moderate-pwd").style.display = "none"
-  document.getElementById("weak-pwd").style.display = "none"
+function initAdmin() {
+  let userList = document.getElementById("user-list")
+  userList.replaceChildren()
+  for (let user of Object.values(appData.users)) {
+    if (user.details.userName != 'admin') {
+      let listItem = document.getElementById("user-list-item-template").content.firstElementChild.cloneNode(true)
+      listItem.querySelector(".username-list-item").innerHTML=user.details.userName
+      listItem.querySelector(".delete-user-button").onclick=() => {deleteUser(user.details.userName)}
+      userList.append(listItem)
+    }
+  }
+
+  for (let weightKey in appData.settings.scoreWeights) {
+    let weightInput = document.getElementById(weightKey + "-score-input")
+    weightInput.value = appData.settings.scoreWeights[weightKey]
+  }
+
+  for (let reqKey of Object.keys(appData.settings.requirements)) {
+    if (reqKey == 'prohibitCommon') {
+      document.getElementById("prohibitCommon-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else {
+      document.getElementById(reqKey + "-req-input").value = appData.settings.requirements[reqKey]
+    }
+  }
+
+  for (let i = 0; i < appData.settings.strengths.length; i++) {
+    let strengthThresholdInput = document.getElementById(appData.settings.strengths[i].id + "-strength-threshold-input")
+    strengthThresholdInput.value = appData.settings.strengths[i].threshold
+    
+    if (i < appData.settings.strengths.length - 1) {
+      strengthThresholdInput.min = appData.settings.strengths[i+1].threshold + 1
+    }
+    if (i > 0) {
+      strengthThresholdInput.max = appData.settings.strengths[i-1].threshold - 1
+    }
+  }
+}
+
+function deleteUser(userName) {
+  let confirmed = confirm(`Are you sure you want to delete user ${userName}? All of this user's data WILL BE LOST and cannot be restored!`)
+  if (confirmed) {
+    delete appData.users[userName]
+    saveData()
+    document.getElementById("user-list").replaceChildren()
+    initAdmin()
+  }
+}
+
+function updateSettings() {
+  for (let reqKey of Object.keys(appData.settings.requirements)) {
+    if (reqKey == 'prohibitCommon') {
+      let reqCheckbox = document.getElementById(reqKey + "-req-checkbox")
+      appData.settings.requirements[reqKey] = reqCheckbox.checked
+    } else {
+      let reqInput = document.getElementById(reqKey + "-req-input")
+
+      //validate requirements input
+      if (reqInput.min && Number(reqInput.value) < Number(reqInput.min)) {
+        reqInput.value = reqInput.min
+      } else if (reqInput.max && Number(reqInput.value) > Number(reqInput.max)) {
+        reqInput.value = reqInput.max
+      }
+      if (reqInput.value == "") {
+        reqInput.value = appData.settings.requirements[reqKey]
+      }
+
+      appData.settings.requirements[reqKey] = Number(reqInput.value)
+    }
+  }
+
+  for (let weightKey of Object.keys(appData.settings.scoreWeights)) {
+    weightInput = document.getElementById(weightKey + "-score-input")
+
+    //validate requirements input
+    if (weightInput.min && Number(weightInput.value) < Number(weightInput.min)) {
+      weightInput.value = weightInput.min
+    }
+    if (weightInput.value == "") {
+      weightInput.value = appData.settings.scoreWeights[weightKey]
+    }
+
+    appData.settings.scoreWeights[weightKey] = Number(weightInput.value)
+  }
+
+  for (let i = 0; i < appData.settings.strengths.length; i++) {
+    let strengthThresholdInput = document.getElementById(appData.settings.strengths[i].id + "-strength-threshold-input")
+    
+    if (strengthThresholdInput.min && Number(strengthThresholdInput.value) < Number(strengthThresholdInput.min)) {
+      strengthThresholdInput.value = strengthThresholdInput.min
+    } else if (strengthThresholdInput.max && Number(strengthThresholdInput.value) > Number(strengthThresholdInput.max)) {
+      strengthThresholdInput.value = strengthThresholdInput.max
+    }
+    if (strengthThresholdInput.value == "") {
+      strengthThresholdInput.value = appData.settings.strengths.length[i]
+    }
+    
+    appData.settings.strengths[i].threshold = Number(strengthThresholdInput.value)
+  }
+
+  for (let i = 0; i < appData.settings.strengths.length; i++) {
+    let strengthThresholdInput = document.getElementById(appData.settings.strengths[i].id + "-strength-threshold-input")
+    
+    if (i < appData.settings.strengths.length - 1) {
+      strengthThresholdInput.min = appData.settings.strengths[i+1].threshold + 1
+    }
+    if (i > 0) {
+      strengthThresholdInput.max = appData.settings.strengths[i-1].threshold - 1
+    }
+  }
+
+  saveData()
+}
+
+function resetPasswordSettings() {
+  appData.settings = JSON.parse(JSON.stringify(defaultData.settings))
+  saveData()
+  initAdmin()
 }
