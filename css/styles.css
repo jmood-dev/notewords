@@ -1,8 +1,10 @@
 body {
   background-image: url(../assets/notebook-pen.jpeg);
   background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
   background-color: black;
+  background-attachment: fixed;
 }
 
 .floating-box {
