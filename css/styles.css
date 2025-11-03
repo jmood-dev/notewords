@@ -13,6 +13,13 @@ body {
   min-width: 270px;
 }
 
+.invisible-floating-box {
+  visibility: hidden;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
 .password-checker-floating-output {
   @media screen and (width >= 768px) {
     position: absolute;
