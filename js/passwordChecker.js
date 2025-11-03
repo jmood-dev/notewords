@@ -2,15 +2,6 @@ function checkPasswordInput() {
   let passwordInput1 = document.getElementById("password-input-1")
   let pwd = passwordInput1.value
 
-  // check: password is empty or null
-  if (!pwd) {
-    document.getElementById("invalid-pwd-alert").style.display = "block"
-    document.getElementById("password-check-results").style.display = "none"
-    return {requirementsMet:false, score:0}
-  }
-  document.getElementById("invalid-pwd-alert").style.display = "none"
-  document.getElementById("password-check-results").style.display = "block"
-
   let scoreComponents = {
     lower: 0,
     upper: 0,
@@ -26,17 +17,6 @@ function checkPasswordInput() {
     special: 0,
     extended: 0,
     unique: 0
-  }
-
-  // check: minimum length should be 8 characters
-  if (pwd.length >= 8) {
-    document.getElementById("length-check").innerText = '✅'
-    document.getElementById("length-check-container").classList.add("list-group-item-success")
-    document.getElementById("length-check-container").classList.remove("list-group-item-danger")
-  } else {
-    document.getElementById("length-check").innerText = '⚠️'
-    document.getElementById("length-check-container").classList.add("list-group-item-danger")
-    document.getElementById("length-check-container").classList.remove("list-group-item-success")
   }
 
   let passwordForScoring = getPasswordForScoring()
@@ -58,8 +38,13 @@ function checkPasswordInput() {
     } else if (char >= String.fromCharCode(128)) {
       reqComponents.extended++
     }
+    if (!uniqueChars.includes(char)) {
+      uniqueChars += char
+    }
   }
+  reqComponents.unique = uniqueChars.length
 
+  uniqueChars = ""
   for (let i = 0; i < passwordForScoring.length; i++) {
     let char = passwordForScoring[i]
     if (char >= 'A' && char <= 'Z') {
@@ -80,31 +65,7 @@ function checkPasswordInput() {
   scoreComponents.unique = uniqueChars.length
 
   let requirementsMet = pwd.length >= appData.settings.requirements.length
-  for (let reqKey of Object.keys(reqComponents)) {
-    if (reqComponents[reqKey] >= appData.settings.requirements[reqKey]) {
-      document.getElementById(reqKey + "-check").innerText = '✅'
-      document.getElementById(reqKey + "-check-container").classList.add("list-group-item-success")
-      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-danger")
-    } else {
-      requirementsMet = false
-      document.getElementById(reqKey + "-check").innerText = '⚠️'
-      document.getElementById(reqKey + "-check-container").classList.add("list-group-item-danger")
-      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-success")
-    }
-  }
-
-
-
   let isEasyPassword = commonPasswords.includes(pwd.toLowerCase())
-  if (!isEasyPassword) {
-    document.getElementById("easy-check").innerText = '✅'
-    document.getElementById("easy-check-container").classList.add("list-group-item-success")
-    document.getElementById("easy-check-container").classList.remove("list-group-item-danger")
-  } else {
-    document.getElementById("easy-check").innerText = '⚠️'
-    document.getElementById("easy-check-container").classList.add("list-group-item-danger")
-    document.getElementById("easy-check-container").classList.remove("list-group-item-success")
-  }
 
   let isSimilarToPreviousPassword = false
   if (appData.loggedInUser != null) {
@@ -120,48 +81,11 @@ function checkPasswordInput() {
     }
   }
 
-  
-  if (!isSimilarToPreviousPassword) {
-    document.getElementById("previous-check").innerText = '✅'
-    document.getElementById("previous-check-container").classList.add("list-group-item-success")
-    document.getElementById("previous-check-container").classList.remove("list-group-item-danger")
-  } else {
-    document.getElementById("previous-check").innerText = '⚠️'
-    document.getElementById("previous-check-container").classList.add("list-group-item-danger")
-    document.getElementById("previous-check-container").classList.remove("list-group-item-success")
-  }
-
-  if (hasControlChar) {
-    document.getElementById("control-char-alert").style.display = 'block'
-  } else {
-    document.getElementById("control-char-alert").style.display = 'none'
-  }
-
   let score = 0
   for (let key of Object.keys(scoreComponents)) {
     score += scoreComponents[key] * appData.settings.scoreWeights[key]
   }
   score *= passwordForScoring.length
-
-  if (pwd.length > 0) {
-    let strengthOutput = document.getElementById("pwd-strength-output")
-    for (let strengthKey of Object.keys(appData.settings.strengths)) {
-      let strength = appData.settings.strengths[strengthKey]
-      if (score >= strength.threshold) {
-        strengthOutput.innerHTML = `Your password is <b>${strength.name}</b>`
-        for (let innerStrengthKey of Object.keys(appData.settings.strengths)) {
-          strengthOutput.classList.remove(appData.settings.strengths[innerStrengthKey].colorClass)
-        }
-        strengthOutput.classList.add(appData.settings.strengths[strengthKey].colorClass)
-        break
-      }
-    }
-    strengthOutput.style.display = "block"
-  } else {
-    strengthOutput.style.display = "none"
-  }
-
-
 
   let passwordsMatch = checkPasswordsMatch()
   requirementsMet = requirementsMet && passwordsMatch && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword
@@ -171,6 +95,9 @@ function checkPasswordInput() {
     saveButton = document.getElementById("change-password-button")
   }
   saveButton.disabled = !requirementsMet
+
+  reqComponents.length = pwd.length
+  createChecksDisplay(pwd ? pwd.length : 0, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasControlChar, score)
 
   return {
     requirementsMet: requirementsMet,
@@ -194,7 +121,6 @@ function savePassword() {
   passwordInput1.value = ''
   passwordInput2.value = ''  
   saveButton.disabled = true
-  clearChecksDisplay()
 
   document.getElementById("pwd-strength-output").style.display = "none"
   
@@ -233,13 +159,13 @@ function toggleVisiblePassword(visibleSpan, passwordInput, isVisible) {
 function checkPasswordsMatch() {
   let passwordInput1 = document.getElementById("password-input-1")
   let passwordInput2 = document.getElementById("password-input-2")
-  let matchAlert = document.getElementById("passwords-dont-match-alert")
+  let matchOutput = document.getElementById("passwords-dont-match-output")
 
   if (passwordInput1.value == passwordInput2.value) {
-    matchAlert.style.display = "none"
+    matchOutput.style.visibility = 'hidden'
     return true
   } else {
-    matchAlert.style.display = "block"
+    matchOutput.style.visibility = 'visible'
     return false
   }
 }
@@ -271,21 +197,63 @@ function getPasswordForScoring() {
   return pwdToReturn
 }
 
-function clearChecksDisplay() {
+function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasControlChar, score) {
+  let passwordCheckResultsContainer = document.getElementById("password-check-results")
+  passwordCheckResultsContainer.replaceChildren()
+  for (let key of Object.keys(REQ_INFO)) {
 
-  for (let reqKey of Object.keys(appData.settings.requirements)) {
-    if (document.getElementById(reqKey + "-check")) {
-      document.getElementById(reqKey + "-check").innerText = ''
-      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-success")
-      document.getElementById(reqKey + "-check-container").classList.remove("list-group-item-danger")
+    if (appData.settings.requirements[key]) {
+      let text = REQ_INFO[key].text
+      if (REQ_INFO[key].addNum) {
+        text += appData.settings.requirements[key]
+      }
+      if (key in reqComponents && reqComponents[key] >= appData.settings.requirements[key] ||
+        key == 'similarity' && !isSimilarToPreviousPassword || key == 'prohibitCommon' && !isEasyPassword
+      ) {
+        text = '✅ ' + text
+      } else {
+        text = '❌ ' + text
+      }
+      let resultItem = document.getElementById("password-check-result-item-template").content.firstElementChild.cloneNode(true)
+      resultItem.innerHTML = text
+      passwordCheckResultsContainer.append(resultItem)
+    }
+    
+  }
+
+  if (hasControlChar) {
+    let resultItem = document.getElementById("password-check-result-item-template").content.firstElementChild.cloneNode(true)
+    resultItem.innerHTML = '❌ No control character'
+    passwordCheckResultsContainer.append(resultItem)
+  }
+
+  let passwordStrengthOutput = document.getElementById("password-strength-output-template").content.firstElementChild.cloneNode(true)
+  let passwordStrengthNameOutput = passwordStrengthOutput.querySelector(".strength-name-output")
+  let numBoxesToColor = appData.settings.strengths.length
+  for (let strengthKey of Object.keys(appData.settings.strengths)) {
+    let strength = appData.settings.strengths[strengthKey]
+    if (score >= strength.threshold) {
+      passwordStrengthNameOutput.innerHTML = `${strength.name}`
+      let boxesToColor = passwordStrengthOutput.querySelectorAll(".strength-box-output")
+      for (let i = 0; i < boxesToColor.length; i++) {
+        if (i < numBoxesToColor) {
+          boxesToColor[i].classList.add(strength.bgColorClass)
+        }
+      }
+      passwordStrengthNameOutput.classList.add(appData.settings.strengths[strengthKey].textColorClass)
+      break
+    } else {
+      numBoxesToColor--
     }
   }
 
-  document.getElementById("easy-check").innerText = ''
-  document.getElementById("easy-check-container").classList.remove("list-group-item-success")
-  document.getElementById("easy-check-container").classList.remove("list-group-item-danger")
+  passwordCheckResultsContainer.append(passwordStrengthOutput)
 
-  document.getElementById("previous-check").innerText = ''
-  document.getElementById("previous-check-container").classList.remove("list-group-item-success")
-  document.getElementById("previous-check-container").classList.remove("list-group-item-danger")
+  let passwordCheckerFloatingOutput = document.getElementById("password-checker-floating-output")
+  if (passwordLength > 0) {
+    passwordCheckerFloatingOutput.style.display = 'block'
+  } else {
+    passwordCheckerFloatingOutput.style.display = 'none'
+  }
+
 }

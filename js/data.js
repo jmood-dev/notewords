@@ -1,3 +1,42 @@
+const REQ_INFO = {
+  length: {
+    text: "Minimum Length: ",
+    addNum: true
+  },
+  lower: {
+    text: "Minimum Lowercase Letters: ",
+    addNum: true
+  },
+  upper: {
+    text: "Minimum Uppercase Letters: ",
+    addNum: true
+  },
+  number: {
+    text: "Minimum Numeric Digits: ",
+    addNum: true
+  },
+  special: {
+    text: "Minimum Special Characters: ",
+    addNum: true
+  },
+  extended: {
+    text: "Minimum Non-Keyboard Characters: ",
+    addNum: true
+  },
+  unique: {
+    text: "Minimum Unique: ",
+    addNum: true
+  },
+  similarity: {
+    text: "Not similar to previous password",
+    addNum: false
+  },
+  prohibitCommon: {
+    text: "Not on known passwords list",
+    addNum: false
+  },
+}
+
 let defaultData = {
   users: {
     admin: {
@@ -19,8 +58,8 @@ let defaultData = {
       upper: 1,
       number: 1,
       special: 1,
-      extended: 0,
-      unique: 0,
+      extended: 1,
+      unique: 6,
       similarity: 70,
       prohibitCommon: true
     },
@@ -36,31 +75,36 @@ let defaultData = {
       {
         name: "Very Strong",
         threshold: 2500,
-        colorClass: "text-bg-success",
+        bgColorClass: "text-bg-success",
+        textColorClass: "text-success",
         id: "veryhigh"
       }, 
       {
         name: "Strong",
         threshold: 2000,
-        colorClass: "bg-success-subtle",
+        bgColorClass: "bg-success-subtle",
+        textColorClass: "text-success",
         id: "high"
       }, 
       {
         name: "Medium",
         threshold: 1500,
-        colorClass: "text-bg-warning",
+        bgColorClass: "text-bg-warning",
+        textColorClass: "text-warning",
         id: "medium"
       }, 
       {
         name: "Weak",
         threshold: 1000,
-        colorClass: "bg-danger-subtle",
+        bgColorClass: "bg-danger-subtle",
+        textColorClass: "text-danger",
         id: "low"
       },
       {
         name: "Very Weak",
         threshold: 0,
-        colorClass: "text-bg-danger",
+        bgColorClass: "text-bg-danger",
+        textColorClass: "text-danger",
         id: "verylow"
       }
       
@@ -85,7 +129,7 @@ function initData() {
   
   //TODO: Move elsewhere
   if (typeof appData.loggedInUser !== 'undefined') {
-    let adminLinkContainer = document.getElementById("admin-link-container")
+    let adminLinkContainer = document.getElementById("admin-page-link")
     if (adminLinkContainer != null && appData.loggedInUser.details.userName == 'admin') {
         adminLinkContainer.style.display = 'block'
     }
@@ -265,10 +309,6 @@ function changeDetails() {
 function changePassword() {
   let passwordInput1 = document.getElementById("password-input-1")
   let passwordInput2 = document.getElementById("password-input-2")
-  if (appData.loggedInUser.previousPasswords.includes(passwordInput1.value)) {
-    document.getElementById("save-password-check-output").innerHTML = "Cannot be a previous password."
-    return
-  }
 
   appData.loggedInUser.details.password = passwordInput1.value
   appData.loggedInUser.previousPasswords.push(passwordInput1.value)
@@ -278,8 +318,7 @@ function changePassword() {
   passwordInput1.value = ''
   passwordInput2.value = ''
 
-  clearChecksDisplay()
-  document.getElementById("pwd-strength-output").style.display = "none"
+  document.getElementById("password-checker-floating-output").style.display = "none"
   let saveButton = document.getElementById("sign-up-button")
   if (saveButton == null) {
     saveButton = document.getElementById("change-password-button")
