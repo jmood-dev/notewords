@@ -231,7 +231,7 @@ function logInUser(user) {
 }
 
 function loggedInOutRedirect() {
-  if (window.location.href.includes("index")) {
+  if (window.location.href.includes("index") || window.location.href.endsWith("jmood-dev.github.io/notewords")  || window.location.href.endsWith("jmood-dev.github.io/notewords/")) {
     window.location.href = "html/landing.html"
   }
   let isLoggedIn = (typeof appData.loggedInUser !== 'undefined')
