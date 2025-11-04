@@ -99,13 +99,22 @@ function checkPasswordInput() {
   }
   score *= passwordForScoring.length
 
+  let strengthMin = null
+  for (let strength of appData.settings.strengths) {
+    if (strength.id == appData.settings.requirements.strength) {
+      strengthMin = strength
+      break
+    }
+  }
+  let minScoreReached = strengthMin ? score >= strengthMin.threshold : true
+
   let passwordsMatch = checkPasswordsMatch()
   requirementsMet = requirementsMet && passwordsMatch && !hasControlChar && !isSimilarToPreviousPassword &&
                     (!appData.settings.requirements.prohibitCommon || !isEasyPassword) && 
                     (!appData.settings.requirements.prohibitFirstName || !hasFirstName) && 
                     (!appData.settings.requirements.prohibitLastName || !hasLastName) && 
                     (!appData.settings.requirements.prohibitUserName || !hasUserName) && 
-                    (!appData.settings.requirements.prohibitEmail || !hasUserEamil)
+                    (!appData.settings.requirements.prohibitEmail || !hasUserEamil) && minScoreReached
 
   let saveButton = document.getElementById("sign-up-button")
   if (saveButton == null) {
@@ -115,7 +124,7 @@ function checkPasswordInput() {
   checkSignUpInputNotNull()
 
   reqComponents.length = pwd.length
-  createChecksDisplay(pwd ? pwd.length : 0, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, score)
+  createChecksDisplay(pwd ? pwd.length : 0, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, minScoreReached, score)
 
   return {
     requirementsMet: requirementsMet,
@@ -215,7 +224,7 @@ function getPasswordForScoring() {
   return pwdToReturn
 }
 
-function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, score) {
+function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, minScoreReached, score) {
   let passwordCheckResultsContainer = document.getElementById("password-check-results")
   passwordCheckResultsContainer.replaceChildren()
   for (let key of Object.keys(REQ_INFO)) {
@@ -224,11 +233,22 @@ function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousP
       let text = REQ_INFO[key].text
       if (REQ_INFO[key].addNum) {
         text += appData.settings.requirements[key]
+      } else if (key == 'strength') {
+        let strengthMinId = appData.settings.requirements.strength
+        let strengthMin = null
+        for (let strength of appData.settings.strengths) {
+          if (strength.id == strengthMinId) {
+            strengthMin = strength
+            break
+          }
+        }
+        text += ` <span class='${strengthMin.textColorClass}'>${strengthMin.name}</span>`
       }
       if (key in reqComponents && reqComponents[key] >= appData.settings.requirements[key] ||
         key == 'similarity' && !isSimilarToPreviousPassword || key == 'prohibitCommon' && !isEasyPassword ||
         key == 'prohibitFirstName' && !hasFirstName || key == 'prohibitLastName' && !hasLastName ||
-        key == 'prohibitUserName' && !hasUserName || key == 'prohibitEmail' && !hasUserEamil
+        key == 'prohibitUserName' && !hasUserName || key == 'prohibitEmail' && !hasUserEamil ||
+        key == 'strength' && minScoreReached
       ) {
         text = '✅ ' + text
       } else {

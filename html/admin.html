@@ -193,6 +193,18 @@
               <span class="input-group-text bg-danger">Very Weak</span>
               <input id="verylow-strength-threshold-input" type="number" min="0" class="form-control" disabled="true">
             </div>
+
+            <div class="input-group mb-3">
+              <label class="input-group-text" for="min-strength-group-select">Minimum Strength</label>
+              <select class="form-select" id="min-strength-group-select" onchange="updateSettings()">
+                <option value="none">None</option>
+                <option value="veryhigh">Very Strong</option>
+                <option value="high">Strong</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="verylow">Very Low</option>
+              </select>
+            </div>
             
           </div>
         </div>

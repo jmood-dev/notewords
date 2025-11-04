@@ -24,7 +24,7 @@ const REQ_INFO = {
     addNum: true
   },
   unique: {
-    text: "Minimum Unique: ",
+    text: "Minimum Unique Characters: ",
     addNum: true
   },
   similarity: {
@@ -49,6 +49,10 @@ const REQ_INFO = {
   },
   prohibitEmail: {
     text: "Does not include your email",
+    addNum: false
+  },
+  strength: {
+    text: "Minimum strength: ",
     addNum: false
   }
 }
@@ -81,7 +85,8 @@ let defaultData = {
       prohibitFirstName: true,
       prohibitLastName: true,
       prohibitUserName: true,
-      prohibitEmail: true
+      prohibitEmail: true,
+      strength: "medium"
     },
     scoreWeights: {
       lower: 2,
@@ -95,7 +100,7 @@ let defaultData = {
       {
         name: "Very Strong",
         threshold: 2500,
-        bgColorClass: "text-bg-success",
+        bgColorClass: "bg-success",
         textColorClass: "text-success",
         id: "veryhigh"
       }, 
@@ -109,7 +114,7 @@ let defaultData = {
       {
         name: "Medium",
         threshold: 1500,
-        bgColorClass: "text-bg-warning",
+        bgColorClass: "bg-warning",
         textColorClass: "text-warning",
         id: "medium"
       }, 
@@ -123,7 +128,7 @@ let defaultData = {
       {
         name: "Very Weak",
         threshold: 0,
-        bgColorClass: "text-bg-danger",
+        bgColorClass: "bg-danger",
         textColorClass: "text-danger",
         id: "verylow"
       }
@@ -395,6 +400,9 @@ function initAdmin() {
       document.getElementById("prohibitUserName-req-checkbox").checked = appData.settings.requirements[reqKey]
     } else if (reqKey == 'prohibitEmail') {
       document.getElementById("prohibitEmail-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else if (reqKey == 'strength') {
+      document.getElementById("min-strength-group-select").value = appData.settings.requirements[reqKey] ? appData.settings.requirements[reqKey] : 'none'
+      setMinStrengthSelectColor()
     } else {
       document.getElementById(reqKey + "-req-input").value = appData.settings.requirements[reqKey]
     }
@@ -428,6 +436,8 @@ function updateSettings() {
     if (reqKey == 'prohibitCommon' || reqKey == 'prohibitFirstName' || reqKey == 'prohibitLastName' || reqKey == 'prohibitUserName' || reqKey == 'prohibitEmail') {
       let reqCheckbox = document.getElementById(reqKey + "-req-checkbox")
       appData.settings.requirements[reqKey] = reqCheckbox.checked
+    } else if (reqKey == 'strength') {
+      appData.settings.requirements[reqKey] = document.getElementById("min-strength-group-select").value == 'none' ? null : document.getElementById("min-strength-group-select").value
     } else {
       let reqInput = document.getElementById(reqKey + "-req-input")
 
@@ -485,7 +495,20 @@ function updateSettings() {
     }
   }
 
+  setMinStrengthSelectColor()
   saveData()
+}
+
+function setMinStrengthSelectColor() {
+  let minStrengthSelect = document.getElementById("min-strength-group-select")
+
+  for (let strength of appData.settings.strengths) {
+    minStrengthSelect.classList.remove(strength.bgColorClass)
+    if (strength.id == appData.settings.requirements.strength) {
+      minStrengthSelect.classList.add(strength.bgColorClass)
+    }
+  }
+  
 }
 
 function resetPasswordSettings() {
