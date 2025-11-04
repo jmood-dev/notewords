@@ -35,6 +35,22 @@ const REQ_INFO = {
     text: "Not on known passwords list",
     addNum: false
   },
+  prohibitUserName: {
+    text: "Does not include your username",
+    addNum: false
+  },
+  prohibitFirstName: {
+    text: "Does not include your first name",
+    addNum: false
+  },
+  prohibitLastName: {
+    text: "Does not include your last name",
+    addNum: false
+  },
+  prohibitEmail: {
+    text: "Does not include your email",
+    addNum: false
+  }
 }
 
 let defaultData = {
@@ -61,7 +77,11 @@ let defaultData = {
       extended: 1,
       unique: 6,
       similarity: 70,
-      prohibitCommon: true
+      prohibitCommon: true,
+      prohibitFirstName: true,
+      prohibitLastName: true,
+      prohibitUserName: true,
+      prohibitEmail: true
     },
     scoreWeights: {
       lower: 2,
@@ -220,6 +240,27 @@ function logout() {
   }
 }
 
+function checkSignUpInput() {
+  checkPasswordInput()
+  checkSignUpInputNotNull()  
+}
+
+function checkSignUpInputNotNull() {
+  let usernameInput = document.getElementById("username-input")
+  let firstNameInput = document.getElementById("first-name-input")
+  let lastNameInput = document.getElementById("last-name-input")
+  let emailInput = document.getElementById("email-input")
+
+  if (usernameInput != null && usernameInput.value == '' || firstNameInput != null && firstNameInput.value == '' || 
+        lastNameInput != null && lastNameInput.value == '' || emailInput != null && emailInput.value == '') {
+    let saveButton = document.getElementById("sign-up-button")
+    if (saveButton == null) {
+      saveButton = document.getElementById("change-password-button")
+    }
+    saveButton.disabled = true
+  }
+}
+
 function signUpForm() {
   let usernameInput = document.getElementById("username-input")
   let firstNameInput = document.getElementById("first-name-input")
@@ -346,6 +387,14 @@ function initAdmin() {
   for (let reqKey of Object.keys(appData.settings.requirements)) {
     if (reqKey == 'prohibitCommon') {
       document.getElementById("prohibitCommon-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else if (reqKey == 'prohibitFirstName') {
+      document.getElementById("prohibitFirstName-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else if (reqKey == 'prohibitLastName') {
+      document.getElementById("prohibitLastName-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else if (reqKey == 'prohibitUserName') {
+      document.getElementById("prohibitUserName-req-checkbox").checked = appData.settings.requirements[reqKey]
+    } else if (reqKey == 'prohibitEmail') {
+      document.getElementById("prohibitEmail-req-checkbox").checked = appData.settings.requirements[reqKey]
     } else {
       document.getElementById(reqKey + "-req-input").value = appData.settings.requirements[reqKey]
     }
@@ -376,7 +425,7 @@ function deleteUser(userName) {
 
 function updateSettings() {
   for (let reqKey of Object.keys(appData.settings.requirements)) {
-    if (reqKey == 'prohibitCommon') {
+    if (reqKey == 'prohibitCommon' || reqKey == 'prohibitFirstName' || reqKey == 'prohibitLastName' || reqKey == 'prohibitUserName' || reqKey == 'prohibitEmail') {
       let reqCheckbox = document.getElementById(reqKey + "-req-checkbox")
       appData.settings.requirements[reqKey] = reqCheckbox.checked
     } else {

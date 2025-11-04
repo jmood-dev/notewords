@@ -37,10 +37,10 @@
           <h1>Sign Up</h1>
 
           <div>
-            <input type="text" id="username-input" class="form-control mb-2" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1">
-            <input type="text" id="first-name-input" class="form-control mb-2" placeholder="First Name" aria-label="First Name" aria-describedby="basic-addon1">
-            <input type="text" id="last-name-input" class="form-control mb-2" placeholder="Last Name" aria-label="Last Name" aria-describedby="basic-addon1">
-            <input type="email" id="email-input" class="form-control mb-2" placeholder="Email" aria-label="Email" aria-describedby="basic-addon1">
+            <input type="text" id="username-input" class="form-control mb-2" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" oninput="checkSignUpInput()">
+            <input type="text" id="first-name-input" class="form-control mb-2" placeholder="First Name" aria-label="First Name" aria-describedby="basic-addon1" oninput="checkSignUpInput()">
+            <input type="text" id="last-name-input" class="form-control mb-2" placeholder="Last Name" aria-label="Last Name" aria-describedby="basic-addon1" oninput="checkSignUpInput()">
+            <input type="email" id="email-input" class="form-control mb-2" placeholder="Email" aria-label="Email" aria-describedby="basic-addon1" oninput="checkSignUpInput()">
 
             <div id="signup-check-results">
               <p id="signup-check-output"></p>

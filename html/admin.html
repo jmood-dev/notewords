@@ -92,6 +92,34 @@
               <input id="prohibitCommon-req-checkbox" class="form-check-input mt-0" type="checkbox" onchange="updateSettings()">
             </div>
           </div>
+
+          <div class="input-group mb-3">
+            <span class="input-group-text">Prohibit user's first name</span>
+            <div class="input-group-text">
+              <input id="prohibitFirstName-req-checkbox" class="form-check-input mt-0" type="checkbox" onchange="updateSettings()">
+            </div>
+          </div>
+
+          <div class="input-group mb-3">
+            <span class="input-group-text">Prohibit user's last name</span>
+            <div class="input-group-text">
+              <input id="prohibitLastName-req-checkbox" class="form-check-input mt-0" type="checkbox" onchange="updateSettings()">
+            </div>
+          </div>
+
+          <div class="input-group mb-3">
+            <span class="input-group-text">Prohibit user's username</span>
+            <div class="input-group-text">
+              <input id="prohibitUserName-req-checkbox" class="form-check-input mt-0" type="checkbox" onchange="updateSettings()">
+            </div>
+          </div>
+
+          <div class="input-group mb-3">
+            <span class="input-group-text">Prohibit user's email</span>
+            <div class="input-group-text">
+              <input id="prohibitEmail-req-checkbox" class="form-check-input mt-0" type="checkbox" onchange="updateSettings()">
+            </div>
+          </div>
         </div>
       </div>
 
@@ -182,7 +210,7 @@
   </div>
 
   <template id="user-list-item-template">
-    <li class="user-list-item">
+    <li class="user-list-item mb-2">
       <span class="username-list-item"></span>
       <button type="button" class="btn btn-danger delete-user-button">Delete</button>
     </li>

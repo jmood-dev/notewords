@@ -67,6 +67,18 @@ function checkPasswordInput() {
   let requirementsMet = pwd.length >= appData.settings.requirements.length
   let isEasyPassword = commonPasswords.includes(pwd.toLowerCase())
 
+  let firstName = appData.loggedInUser ? appData.loggedInUser.details.firstName : document.getElementById("first-name-input").value
+  let hasFirstName = firstName.length == 0 ? false : pwd.toLowerCase().includes(firstName.toLowerCase())
+  
+  let lastName = appData.loggedInUser ? appData.loggedInUser.details.lastName : document.getElementById("last-name-input").value
+  let hasLastName = lastName.length == 0 ? false : pwd.toLowerCase().includes(lastName.toLowerCase())
+
+  let userName = appData.loggedInUser ? appData.loggedInUser.details.userName : document.getElementById("username-input").value
+  let hasUserName = userName.length == 0 ? false : pwd.toLowerCase().includes(userName.toLowerCase())
+
+  let userEamil = appData.loggedInUser ? appData.loggedInUser.details.email : document.getElementById("email-input").value
+  let hasUserEamil = userEamil.length == 0 ? false : pwd.toLowerCase().includes(userEamil.toLowerCase())
+
   let isSimilarToPreviousPassword = false
   if (appData.loggedInUser != null) {
     let similarityThreshold = appData.settings.requirements.similarity / 100
@@ -88,16 +100,22 @@ function checkPasswordInput() {
   score *= passwordForScoring.length
 
   let passwordsMatch = checkPasswordsMatch()
-  requirementsMet = requirementsMet && passwordsMatch && !hasControlChar && !isEasyPassword && !isSimilarToPreviousPassword
+  requirementsMet = requirementsMet && passwordsMatch && !hasControlChar && !isSimilarToPreviousPassword &&
+                    (!appData.settings.requirements.prohibitCommon || !isEasyPassword) && 
+                    (!appData.settings.requirements.prohibitFirstName || !hasFirstName) && 
+                    (!appData.settings.requirements.prohibitLastName || !hasLastName) && 
+                    (!appData.settings.requirements.prohibitUserName || !hasUserName) && 
+                    (!appData.settings.requirements.prohibitEmail || !hasUserEamil)
 
   let saveButton = document.getElementById("sign-up-button")
   if (saveButton == null) {
     saveButton = document.getElementById("change-password-button")
   }
   saveButton.disabled = !requirementsMet
+  checkSignUpInputNotNull()
 
   reqComponents.length = pwd.length
-  createChecksDisplay(pwd ? pwd.length : 0, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasControlChar, score)
+  createChecksDisplay(pwd ? pwd.length : 0, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, score)
 
   return {
     requirementsMet: requirementsMet,
@@ -197,7 +215,7 @@ function getPasswordForScoring() {
   return pwdToReturn
 }
 
-function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasControlChar, score) {
+function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousPassword, isEasyPassword, hasFirstName, hasLastName, hasUserName, hasUserEamil, hasControlChar, score) {
   let passwordCheckResultsContainer = document.getElementById("password-check-results")
   passwordCheckResultsContainer.replaceChildren()
   for (let key of Object.keys(REQ_INFO)) {
@@ -208,7 +226,9 @@ function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousP
         text += appData.settings.requirements[key]
       }
       if (key in reqComponents && reqComponents[key] >= appData.settings.requirements[key] ||
-        key == 'similarity' && !isSimilarToPreviousPassword || key == 'prohibitCommon' && !isEasyPassword
+        key == 'similarity' && !isSimilarToPreviousPassword || key == 'prohibitCommon' && !isEasyPassword ||
+        key == 'prohibitFirstName' && !hasFirstName || key == 'prohibitLastName' && !hasLastName ||
+        key == 'prohibitUserName' && !hasUserName || key == 'prohibitEmail' && !hasUserEamil
       ) {
         text = '✅ ' + text
       } else {
