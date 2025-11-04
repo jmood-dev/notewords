@@ -65,6 +65,12 @@ function checkPasswordInput() {
   scoreComponents.unique = uniqueChars.length
 
   let requirementsMet = pwd.length >= appData.settings.requirements.length
+  for (let reqKey of Object.keys(reqComponents)) {
+    if (reqComponents[reqKey] < appData.settings.requirements[reqKey]) {
+      requirementsMet = false
+    }
+  }
+
   let isEasyPassword = commonPasswords.includes(pwd.toLowerCase())
 
   let firstName = appData.loggedInUser ? appData.loggedInUser.details.firstName : document.getElementById("first-name-input").value
