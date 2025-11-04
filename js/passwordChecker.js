@@ -229,7 +229,7 @@ function createChecksDisplay(passwordLength, reqComponents, isSimilarToPreviousP
   passwordCheckResultsContainer.replaceChildren()
   for (let key of Object.keys(REQ_INFO)) {
 
-    if (appData.settings.requirements[key]) {
+    if (appData.settings.requirements[key] && !(window.location.href.includes("landing") && key == 'similarity')) {
       let text = REQ_INFO[key].text
       if (REQ_INFO[key].addNum) {
         text += appData.settings.requirements[key]
