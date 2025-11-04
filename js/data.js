@@ -231,6 +231,9 @@ function logInUser(user) {
 }
 
 function loggedInOutRedirect() {
+  if (window.location.href.includes("index")) {
+    window.location.href = "html/landing.html"
+  }
   let isLoggedIn = (typeof appData.loggedInUser !== 'undefined')
   if (isLoggedIn) {
     if (appData.loggedInUser.details.userName != "admin" && window.location.href.includes("admin") || window.location.href.includes("landing")) {
