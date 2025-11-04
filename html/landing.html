@@ -26,8 +26,8 @@
         <div class="floating-box">
           <h1>Log In</h1>
           <div>
-            <input id="login-username" type="text" class="form-control mb-2" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1">
-            <input id="login-password" type="password" class="form-control mb-2" placeholder="Password" aria-label="Password" aria-describedby="basic-addon1">
+            <input id="login-username" type="text" class="form-control mb-2" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" onkeydown="loginByKeyDown(event)">
+            <input id="login-password" type="password" class="form-control mb-2" placeholder="Password" aria-label="Password" aria-describedby="basic-addon1" onkeydown="loginByKeyDown(event)">
             <button id="log-in-button" type="button" class="btn btn-primary" onclick="logInByForm()">Log In</button>
           </div>
         </div>

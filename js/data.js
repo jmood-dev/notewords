@@ -209,6 +209,12 @@ function saveData() {
   localStorage.setItem("appData", JSON.stringify(appData))
 }
 
+function loginByKeyDown(event) {
+  if (event.code == 'Enter') {
+    logInByForm()
+  }
+}
+
 function logInByForm() {
   let username = document.getElementById("login-username").value
   let password = document.getElementById("login-password").value
